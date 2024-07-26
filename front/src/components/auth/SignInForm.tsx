@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
+import { useState } from "react";
 
 const FormSchema = z.object({
   email: z.string().min(1, {
@@ -26,6 +27,8 @@ const FormSchema = z.object({
 });
 
 export function SignInForm() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -35,19 +38,22 @@ export function SignInForm() {
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
-    toast({
-      title: "You submitted the following values:",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    });
-    signIn("credentials", {
-      email: data.email,
-      password: data.password,
-      callbackUrl: "/",
-    });
+    setIsSubmitting(true);
+    try {
+      await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        callbackUrl: "/",
+      });
+    } catch (error) {
+      console.error("Sign up error:", error);
+      toast({
+        title: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -88,16 +94,17 @@ export function SignInForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
-          Login
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Login In..." : "Login"}
         </Button>
         <Button
           variant="outline"
           className="w-full"
           type="button"
           onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+          disabled={isSubmitting}
         >
-          Login with Google
+          Enter with Google
         </Button>
       </form>
     </Form>
