@@ -1,4 +1,4 @@
-import { JobsListResponse } from "@/client";
+import { JobsListListResponse } from "@/client";
 import { TriangleAlertIcon } from "lucide-react";
 import { generateUniqueId } from "@/lib/utils";
 import JobListCard from "./JobListCard";
@@ -10,9 +10,9 @@ export default function JobsList({
   page,
   pageSize,
 }: {
-  jobs: JobsListResponse;
-  page: number;
-  pageSize: number;
+  jobs: JobsListListResponse;
+  page?: number;
+  pageSize?: number;
 }) {
   return (
     <div className="flex flex-col py-4 px-2 sm:px-5 md:px-20 space-y-2">
@@ -44,8 +44,8 @@ export default function JobsList({
       ))}
       {jobs.count > 0 && (
         <PaginationWithLinks
-          page={page}
-          pageSize={pageSize}
+          page={page || 1}
+          pageSize={pageSize || 10}
           totalCount={jobs.count}
         />
       )}
