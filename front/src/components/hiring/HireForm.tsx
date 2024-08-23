@@ -25,6 +25,8 @@ import { LocationSelector } from "./LocationSelector";
 import { createJob } from "@/lib/job-actions";
 import { CategorySelector } from "./CategorySelector";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2Icon } from "lucide-react";
 
 export type HireFormSetValueSchema = UseFormSetValue<{
   companyName: string;
@@ -98,7 +100,7 @@ export const FormSchema = z.object({
 
 export function HireForm({ session }: { session?: any }) {
   const [loading, setLoading] = useState(false);
-
+  const router = useRouter();
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -130,6 +132,7 @@ export function HireForm({ session }: { session?: any }) {
     //   applyEmail: "",
     //   companyEmail: "company@email.com",
     //   pinOnTop: false,
+    //   verified: false,
     // },
   });
   const { setValue } = form;
@@ -142,6 +145,7 @@ export function HireForm({ session }: { session?: any }) {
       toast({
         title: "Nuevo trabajo publicado",
       });
+      typeof response !== "boolean" && router.push(`/job/${response.slug}`);
     } else {
       toast({
         title: "Error al crear el trabajo",
@@ -432,8 +436,13 @@ export function HireForm({ session }: { session?: any }) {
             )}
           />
         )}
-        <Button disabled={loading} type="submit">
-          Hire - $100
+        <Button
+          disabled={loading}
+          type="submit"
+          className="flex items-center gap-x-2"
+        >
+          {loading && <Loader2Icon className="w-3 h-3 animate-spin" />} Hire -
+          $100
         </Button>
       </form>
     </Form>
